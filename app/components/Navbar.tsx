@@ -34,7 +34,7 @@ const Navbar = () => {
               onClick={() => setUserSettingsOpen((prev) => !prev)}
             />
             {userSettingsOpen && (
-              <div className="absolute right-0 top-12 bg-white rounded-md px-2 text-gray-800 shadow-xl font-medium tracking-wide flex flex-col gap-1 w-40 cursor-pointer">
+              <div className="absolute right-0 top-12 bg-white rounded-md px-2 text-gray-800 shadow-xl font-medium tracking-wide flex flex-col gap-1 w-40 cursor-pointer z-50">
                 <div className="-mx-2 rounded px-2 py-2 hover:bg-gray-500 hover:text-white">
                   <span className="flex items-center gap-2">
                     <Settings size={18} />

@@ -16,13 +16,28 @@ import {
   Sparkles,
   Hash,
   ArrowUp,
+  Share2,
 } from "lucide-react";
+
 import { useUser } from "@/context/UserContext";
+
+type CommentMap = Record<string, string[]>;
+type CommentInputMap = Record<string, string>;
 
 export default function Dashboard() {
   const feedRef = useRef<HTMLDivElement>(null);
+
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [comments, setComments] = useState<CommentMap>({});
+  const [commentInputs, setCommentInputs] = useState<CommentInputMap>({});
+  const [expandedComments, setExpandedComments] = useState<string[]>([]);
+
   const userContext = useUser();
+
+  const profilePicture =
+    userContext?.picture || "https://i.pravatar.cc/100?img=12";
+
+  const profileName = userContext?.name || "You";
 
   const trendingGrp = [
     {
@@ -47,7 +62,8 @@ export default function Dashboard() {
       tag: "Adventure",
     },
     {
-      image: "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0",
+      image:
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTsDTheTVyM1RLWOzfwy1JR1YfmKaVtazU2suDxwSy8eA&s=10",
       name: "Instagram",
       likes: 75,
       priority: 4,
@@ -96,6 +112,30 @@ export default function Dashboard() {
     { name: "#StartupMeetup", posts: "960 posts" },
   ];
 
+  const addComment = (postId: string) => {
+    const value = commentInputs[postId]?.trim();
+
+    if (!value) return;
+
+    setComments((prev) => ({
+      ...prev,
+      [postId]: [...(prev[postId] || []), value],
+    }));
+
+    setCommentInputs((prev) => ({
+      ...prev,
+      [postId]: "",
+    }));
+  };
+
+  const toggleComments = (postId: string) => {
+    setExpandedComments((prev) =>
+      prev.includes(postId)
+        ? prev.filter((id) => id !== postId)
+        : [...prev, postId],
+    );
+  };
+
   useEffect(() => {
     const feed = feedRef.current;
 
@@ -112,7 +152,6 @@ export default function Dashboard() {
     };
   }, []);
 
-  // Scroll feed to top
   const scrollToTop = () => {
     feedRef.current?.scrollTo({
       top: 0,
@@ -140,6 +179,7 @@ export default function Dashboard() {
                     alt={group.name}
                     className="w-10 h-10 rounded-full object-cover"
                   />
+
                   <div>
                     <p className="font-semibold text-sm">{group.name}</p>
                     <p className="text-xs text-gray-500">{group.tag}</p>
@@ -163,7 +203,9 @@ export default function Dashboard() {
         </section>
       </aside>
 
+      {/* MAIN FEED */}
       <main className="flex-1 min-w-0 min-h-0 m-2 p-2 flex flex-col overflow-hidden">
+        {/* FEED HEADER */}
         <div className="sticky top-0 z-20 bg-background py-3 shrink-0">
           <div className="flex items-center gap-2 font-bold">
             <Rss size={18} />
@@ -171,91 +213,202 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* SCROLLABLE FEED */}
         <div
           ref={feedRef}
           className="flex-1 min-h-0 overflow-y-auto hide-scrollbar"
         >
           <div className="flex flex-col gap-4 max-w-3xl mx-auto pb-6">
+            {/* CREATE POST */}
             <div className="rounded-xl p-4">
               <div className="flex items-center gap-3">
                 <img
-                  src={userContext?.picture}
+                  src={profilePicture}
                   alt="Profile"
-                  className="w-10 h-10 rounded-full"
+                  className="w-10 h-10 rounded-full object-cover"
                 />
 
-                <button className="flex-1 text-left rounded-full bg-gray-100 dark:bg-gray-800 px-4 py-3 text-sm text-gray-500">
-                  What's happening in your community?
+                <button className="flex-1 text-left rounded-full bg-gray-100 dark:bg-gray-800 px-4 py-3 text-sm text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                  Discover. Connect. Experience.
                 </button>
 
-                <Plus size={20} />
+                <button
+                  aria-label="Create a post"
+                  className="text-gray-500 hover:text-blue-600 transition-colors"
+                >
+                  <Plus size={20} />
+                </button>
               </div>
             </div>
 
             {/* POSTS */}
-            {trendingGrp.map((group, index) => (
-              <article
-                key={group.name}
-                className="rounded-xl  p-4 flex flex-col gap-3"
-              >
-                <div className="flex items-center gap-3">
+            {trendingGrp.map((group) => {
+              const postComments = comments[group.name] || [];
+              const isExpanded = expandedComments.includes(group.name);
+
+              return (
+                <article
+                  key={group.name}
+                  className="rounded-xl p-4 flex flex-col gap-3"
+                >
+                  {/* POST HEADER */}
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={group.image}
+                      alt={group.name}
+                      className="w-11 h-11 rounded-full object-cover"
+                    />
+
+                    <div>
+                      <p className="font-semibold text-sm">{group.name}</p>
+                      <p className="text-xs text-gray-500">2 hours ago</p>
+                    </div>
+                  </div>
+
+                  {/* POST CONTENT */}
+                  <p className="text-sm">
+                    Check out our latest update from {group.name}!
+                  </p>
+
+                  {/* POST IMAGE */}
                   <img
                     src={group.image}
-                    alt={group.name}
-                    className="w-11 h-11 rounded-full object-cover"
+                    alt={`${group.name} post`}
+                    className="w-full max-h-112.5 rounded-lg object-contain"
                   />
 
-                  <div>
-                    <p className="font-semibold text-sm">{group.name}</p>
-                    <p className="text-xs text-gray-500">
-                      Post {index + 1} · 2 hours ago
-                    </p>
+                  {/* POST ACTIONS */}
+                  <div className="flex items-center justify-between pt-3">
+                    {/* LIKE */}
+                    <button className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-500 transition-colors">
+                      <Heart size={18} />
+                      {group.likes} Likes
+                    </button>
+
+                    {/* COMMENT */}
+                    <button
+                      onClick={() => toggleComments(group.name)}
+                      aria-expanded={isExpanded}
+                      className={`flex items-center gap-2 text-sm transition-colors ${
+                        isExpanded
+                          ? "text-blue-600"
+                          : "text-gray-500 hover:text-blue-600"
+                      }`}
+                    >
+                      <MessageCircle size={18} />
+                      {postComments.length} Comments
+                    </button>
+
+                    {/* SHARE */}
+                    <button
+                      aria-label="Share post"
+                      className="text-gray-500 hover:text-blue-600 transition-colors"
+                    >
+                      <Share2 size={18} />
+                    </button>
                   </div>
-                </div>
 
-                <p className="text-sm">
-                  Check out our latest update from {group.name}!
-                </p>
+                  {/* COMMENTS SECTION */}
+                  {isExpanded && (
+                    <div className="border-t border-gray-200 dark:border-gray-700 pt-4 space-y-4">
+                      {/* COMMENT INPUT */}
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={profilePicture}
+                          alt="Profile"
+                          className="w-9 h-9 rounded-full object-cover"
+                        />
 
-                <img
-                  src={group.image}
-                  alt={`${group.name} post`}
-                  className="w-full max-h-112.5 rounded-lg object-cover"
-                />
+                        <input
+                          type="text"
+                          value={commentInputs[group.name] || ""}
+                          onChange={(e) =>
+                            setCommentInputs((prev) => ({
+                              ...prev,
+                              [group.name]: e.target.value,
+                            }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              addComment(group.name);
+                            }
+                          }}
+                          placeholder="Write a comment..."
+                          className="flex-1 min-w-0 rounded-full bg-gray-100 dark:bg-gray-800 px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                        />
 
-                <div className="flex items-center justify-between -t pt-3">
-                  <button className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-500">
-                    <Heart size={18} />
-                    {group.likes} Likes
-                  </button>
+                        <button
+                          onClick={() => addComment(group.name)}
+                          disabled={!commentInputs[group.name]?.trim()}
+                          aria-label="Post comment"
+                          className="text-blue-600 hover:text-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                        >
+                          <ArrowUp size={20} />
+                        </button>
+                      </div>
 
-                  <button className="flex items-center gap-2 text-sm text-gray-500">
-                    <MessageCircle size={18} />
-                    Comment
-                  </button>
+                      {/* COMMENT LIST */}
+                      {postComments.length > 0 ? (
+                        <div className="flex flex-col gap-4">
+                          {postComments.map((comment, index) => (
+                            <div
+                              key={`${group.name}-${index}`}
+                              className="flex gap-3"
+                            >
+                              <img
+                                src={profilePicture}
+                                alt="Profile"
+                                className="w-8 h-8 rounded-full object-cover"
+                              />
 
-                  <button className="text-sm text-gray-500">Share</button>
-                </div>
-              </article>
-            ))}
+                              <div className="flex-1 min-w-0">
+                                <div className="inline-block max-w-full rounded-xl bg-gray-100 dark:bg-gray-800 px-3 py-2">
+                                  <p className="text-xs font-semibold">
+                                    {profileName}
+                                  </p>
+
+                                  <p className="text-sm mt-1 break-words">
+                                    {comment}
+                                  </p>
+                                </div>
+
+                                <p className="text-xs text-gray-400 mt-1">
+                                  Just now
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-gray-400 text-center py-2">
+                          No comments yet. Start the conversation!
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         </div>
       </main>
 
       {/* RIGHT SIDEBAR */}
       <aside className="hidden xl:flex flex-col w-80 shrink-0 m-2 p-3 gap-5 overflow-y-auto hide-scrollbar">
+        {/* DISCOVER EVENTS */}
         <section>
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-bold flex items-center gap-2">
               <CalendarDays size={18} />
               Discover Events
             </h3>
+
             <button className="text-xs text-blue-500">View all</button>
           </div>
 
           <div className="flex flex-col gap-3">
             {events.map((event) => (
-              <div key={event.name} className="rounded-xl  overflow-hidden">
+              <div key={event.name} className="rounded-xl overflow-hidden">
                 <img
                   src={event.image}
                   alt={event.name}
@@ -264,18 +417,22 @@ export default function Dashboard() {
 
                 <div className="p-3 flex flex-col gap-2">
                   <p className="font-semibold text-sm">{event.name}</p>
+
                   <p className="text-xs text-gray-500 flex items-center gap-2">
                     <CalendarDays size={14} />
                     {event.date}
                   </p>
+
                   <p className="text-xs text-gray-500 flex items-center gap-2">
                     <MapPin size={14} />
                     {event.location}
                   </p>
+
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-gray-500">
                       {event.attendees} interested
                     </span>
+
                     <button className="text-xs text-blue-500 font-semibold">
                       Explore
                     </button>
@@ -286,6 +443,7 @@ export default function Dashboard() {
           </div>
         </section>
 
+        {/* PEOPLE TO CONNECT */}
         <section>
           <h3 className="font-bold flex items-center gap-2 mb-3">
             <Users size={18} />
@@ -300,11 +458,17 @@ export default function Dashboard() {
                   alt={person.name}
                   className="w-10 h-10 rounded-full object-cover"
                 />
+
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm">{person.name}</p>
+
                   <p className="text-xs text-gray-500">{person.role}</p>
                 </div>
-                <button className="text-blue-500">
+
+                <button
+                  aria-label={`Connect with ${person.name}`}
+                  className="text-blue-500 hover:text-blue-700 transition-colors"
+                >
                   <Plus size={18} />
                 </button>
               </div>
@@ -312,6 +476,7 @@ export default function Dashboard() {
           </div>
         </section>
 
+        {/* POPULAR TOPICS */}
         <section>
           <h3 className="font-bold flex items-center gap-2 mb-3">
             <Hash size={18} />
@@ -326,15 +491,18 @@ export default function Dashboard() {
               >
                 <div>
                   <p className="text-sm font-medium">{topic.name}</p>
+
                   <p className="text-xs text-gray-500">{topic.posts}</p>
                 </div>
+
                 <ArrowUpRight size={16} className="text-gray-400" />
               </div>
             ))}
           </div>
         </section>
 
-        <section className="rounded-xl  p-3">
+        {/* PROMOTED */}
+        <section className="rounded-xl p-3">
           <div className="flex items-center gap-2 mb-3">
             <Sparkles size={17} />
             <h3 className="font-bold text-sm">Promoted</h3>
@@ -352,7 +520,7 @@ export default function Dashboard() {
             Discover new ideas and connect with innovators.
           </p>
 
-          <button className="w-full mt-3 rounded-lg bg-blue-600 text-white py-2 text-sm font-semibold">
+          <button className="w-full mt-3 rounded-lg bg-blue-600 text-white py-2 text-sm font-semibold hover:bg-blue-700 transition-colors">
             Explore Event
           </button>
         </section>

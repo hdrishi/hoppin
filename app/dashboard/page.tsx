@@ -17,6 +17,7 @@ import {
   Hash,
   ArrowUp,
   Share2,
+  Send,
 } from "lucide-react";
 
 import { useUser } from "@/context/UserContext";
@@ -343,7 +344,7 @@ export default function Dashboard() {
                           aria-label="Post comment"
                           className="text-blue-600 hover:text-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
-                          <ArrowUp size={20} />
+                          <Send size={20} />
                         </button>
                       </div>
 
